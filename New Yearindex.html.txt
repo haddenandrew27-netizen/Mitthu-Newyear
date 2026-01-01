@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mitthu ke liye ✨ New Year Surprise</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;height:100vh;background:radial-gradient(circle at top,#04001a,#000010);color:white;font-family:"Georgia",serif;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;}
+#startBtn{font-size:2rem;padding:1rem 2rem;border:none;border-radius:12px;background:gold;color:#000;cursor:pointer;box-shadow:0 0 20px rgba(255,215,0,0.8);transition:0.3s;animation:breathe 3s infinite;}
+#startBtn:hover{transform:scale(1.05);}
+@keyframes breathe{0%,100%{opacity:0.6}50%{opacity:1}}
+#questionBox{display:none;flex-direction:column;align-items:center;}
+input[type=text]{padding:0.5rem; font-size:1.2rem; border-radius:8px; border:none; margin-top:1rem; text-align:center;}
+button.submitBtn{padding:0.5rem 1rem;margin-top:0.5rem;font-size:1rem;border-radius:8px;border:none;background:gold;color:#000;cursor:pointer;}
+#message{margin-top:1rem;font-size:1.5rem;}
+.star{position:fixed;width:2px;height:2px;background:white;opacity:0.8;animation:twinkle 4s infinite ease-in-out;}
+@keyframes twinkle{0%,100%{opacity:0.2}50%{opacity:1}}
+.floating-text{position:absolute;font-size:1.2rem;color:gold;text-shadow:0 0 8px rgba(255,215,0,0.8);opacity:0;animation:floatUp 6s forwards;}
+@keyframes floatUp{0%{opacity:0;transform:translateY(20px);}50%{opacity:1;}100%{opacity:0;transform:translateY(-60px);}}
+.trail{position:absolute;width:2px;height:2px;background:gold;opacity:0.8;border-radius:50%;}
+.answer-display{position:absolute;font-size:1.5rem;color:#FFD700;text-shadow:0 0 15px gold;font-weight:bold;opacity:0;animation:floatUp 6s forwards;}
+.firework{position:absolute;width:6px;height:6px;background:gold;border-radius:50%;animation:explode 2s ease-out forwards;}
+@keyframes explode{from{opacity:1;}to{transform:translate(calc(-220px + 440px*var(--x)),calc(-220px + 440px*var(--y))) scale(0);opacity:0;}}
+</style>
+</head>
+<body>
+
+<button id="startBtn">✨ Tap to start your New Year surprise ✨</button>
+
+<div id="questionBox">
+  <div id="questionText"></div>
+  <input type="text" id="answerInput" placeholder="Type here...">
+  <button class="submitBtn">Submit</button>
+</div>
+
+<div id="message"></div>
+
+<audio id="music" preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_9c4efdc6d2.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Elements
+const startBtn=document.getElementById("startBtn");
+const questionBox=document.getElementById("questionBox");
+const questionText=document.getElementById("questionText");
+const answerInput=document.getElementById("answerInput");
+const submitBtn=document.querySelector(".submitBtn");
+const music=document.getElementById("music");
+const messageDiv=document.getElementById("message");
+
+// Questions
+const questions=[
+  "Mitthu, what’s your favorite color?",
+  "Type a wish for yourself in 2026",
+  "One thing you want to remember forever"
+];
+let currentQ=0;
+let answers=[];
+
+// Stars full screen
+let stars=[];
+function createStars(color){
+  stars.forEach(s=>s.remove());
+  stars=[];
+  for(let i=0;i<300;i++){
+    const star=document.createElement("div");
+    star.className="star";
+    star.style.background=color;
+    star.style.left=Math.random()*window.innerWidth+"px";
+    star.style.top=Math.random()*window.innerHeight+"px";
+    document.body.appendChild(star);
+    stars.push(star);
+  }
+}
+createStars("white");
+
+// Floating text
+const floatingMessages=["You’re amazing ❤️","Keep shining 🌟","Your smile lights up the world ✨"];
+function createFloatingText(msg,color){
+  const div=document.createElement("div");
+  div.className="floating-text";
+  div.style.left=Math.random()*80+"vw";
+  div.style.top=(70+Math.random()*20)+"vh";
+  div.style.color=color || "gold";
+  div.textContent=msg || floatingMessages[Math.floor(Math.random()*floatingMessages.length)];
+  document.body.appendChild(div);
+  setTimeout(()=>div.remove(),6000);
+}
+
+// Feedback messages
+function getFeedback(answer){
+  answer=answer.toLowerCase();
+  if(answer.includes("blue")) return "Blue like the sky, always calm and bright! 🌌";
+  if(answer.includes("dance")) return "Dance your heart out, Mitthu! 💃✨";
+  if(answer.includes("happy")) return "Happiness looks perfect on you! 😄";
+  if(answer.includes("dream")) return "Keep dreaming big, Mitthu! 🌟";
+  return "Wow! That’s beautiful! ✨";
+}
+
+// Start button
+startBtn.addEventListener("click",()=>{
+  startBtn.style.display="none";
+  music.volume=1;
+  music.play().catch(()=>{}); // iOS safeguard
+  questionBox.style.display="flex";
+  questionText.textContent=questions[currentQ];
+});
+
+// Color helper
+function isValidColor(str){
+  const s=new Option().style;
+  s.color=str;
+  return s.color!=='';
+}
+
+// Submit answer
+submitBtn.addEventListener("click",()=>{
+  let ans=answerInput.value.trim();
+  if(ans==="") return;
+  answers.push(ans);
+
+  // Determine color
+  let color=isValidColor(ans)?ans:"gold";
+
+  // Update stars dynamically
+  stars.forEach(s=>s.style.background=color);
+
+  // Show floating answer
+  const ansDiv=document.createElement("div");
+  ansDiv.className="answer-display";
+  ansDiv.style.left=(20+Math.random()*60)+"vw";
+  ansDiv.style.top=(20+Math.random()*50)+"vh";
+  ansDiv.style.color=color;
+  ansDiv.textContent=ans;
+  document.body.appendChild(ansDiv);
+  setTimeout(()=>ansDiv.remove(),6000);
+
+  // Feedback
+  createFloatingText(getFeedback(ans),color);
+
+  answerInput.value="";
+  currentQ++;
+  if(currentQ<questions.length){
+    questionText.textContent=questions[currentQ];
+  } else {
+    questionBox.style.display="none";
+    messageDiv.textContent="Happy New Year, Mitthu! ✨🎉";
+    setTimeout(showNameHorizontally,1000);
+    setInterval(spawnFireworks,1500);
+  }
+});
+
+const nameLetters="Mitthu".split("");
+
+// Horizontal shooting star name
+function showNameHorizontally(){
+  const centerY = window.innerHeight / 2;
+  const startX = window.innerWidth/2 - (nameLetters.length/2*60); // center horizontally
+  nameLetters.forEach((letter, index)=>{
+    setTimeout(()=>{
+      const star = document.createElement("div");
+      star.className = "trail";
+      star.style.left = startX + index*60 + "px";
+      star.style.top = centerY + 200 + "px"; // start below
+      document.body.appendChild(star);
+
+      // animate star upwards
+      const duration = 1500;
+      const targetY = centerY;
+      let start = null;
+      function step(timestamp){
+        if(!start) start=timestamp;
+        const progress = Math.min((timestamp-start)/duration,1);
+        star.style.top = 200 + (targetY-200)*progress + "px";
+        if(progress<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+
+      // show letter when star arrives
+      setTimeout(()=>{
+        const letterDiv = document.createElement("div");
+        letterDiv.textContent = letter;
+        letterDiv.style.position = "absolute";
+        letterDiv.style.left = startX + index*60 + "px";
+        letterDiv.style.top = centerY + "px";
+        letterDiv.style.color = "gold";
+        letterDiv.style.fontSize = "3rem";
+        letterDiv.style.fontWeight = "bold";
+        letterDiv.style.textShadow = "0 0 15px gold";
+        document.body.appendChild(letterDiv);
+        createFloatingText(null,"gold");
+        star.remove();
+      }, duration);
+    }, index*800);
+  });
+}
+
+// Fireworks
+function spawnFireworks(){
+  for(let i=0;i<15;i++){
+    const fw=document.createElement("div");
+    fw.className="firework";
+    fw.style.background="gold";
+    fw.style.left=Math.random()*innerWidth+"px";
+    fw.style.top=Math.random()*innerHeight+"px";
+    fw.style.setProperty("--x",Math.random());
+    fw.style.setProperty("--y",Math.random());
+    document.body.appendChild(fw);
+    setTimeout(()=>fw.remove(),2000);
+  }
+  createFloatingText(null,"gold");
+}
+
+</script>
+</body>
+</html>
